@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quản Lý Kho & Tạo Toa Hàng</title>
+  <style>
+    :root {
+      --bg: #1e1e24;
+      --surface: #2a2a32;
+      --surface-2: #32323c;
+      --border: #3d3d47;
+      --text: #f1f1f4;
+      --muted: #a6a6b3;
+      --accent: #4f8cff;
+      --accent-hover: #3b78eb;
+      --success: #2ecc71;
+      --danger: #ff5c6c;
+      --warning: #f5b041;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px 110px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+    .stat-pill strong { color: var(--text); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 520px) {
+      .panel-title {
+        font-size: 16px;
+      }
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    button:active { transform: scale(0.97); }
+    button:hover { background: #3b3b47; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success {
+      background: #239b56;
+      border-color: #239b56;
+      color: #fff;
+    }
+    .btn-success:hover { background: #1e8449; }
+    .btn-danger {
+      background: rgba(255, 92, 108, 0.14);
+      border-color: rgba(255, 92, 108, 0.4);
+      color: #ff8a95;
+    }
+    .btn-danger:hover { background: rgba(255, 92, 108, 0.25); }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    .btn-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      font-family: inherit;
+    }
+
+    .quick-forms {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 768px) {
+      .quick-forms { grid-template-columns: 1fr 1fr; }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 0.7fr 0.7fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Compact inventory controls */
+    .search-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .search-bar input {
+      flex: 1 1 200px;
+      padding: 7px 10px;
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .inventory-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .inventory-grid::-webkit-scrollbar-track {
+      background: var(--bg);
+      border-radius: 6px;
+    }
+    .inventory-grid::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 6px;
+    }
+    .inventory-grid::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+    @media (min-width: 768px) {
+      .inventory-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      min-height: 44px;
+    }
+    .item-row.selected {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.08);
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-custom {
+      color: #ffd180;
+      border-color: rgba(245, 176, 65, 0.45);
+      background: rgba(245, 176, 65, 0.12);
+    }
+    .badge-manual {
+      color: #9be7c4;
+      border-color: rgba(46, 204, 113, 0.45);
+      background: rgba(46, 204, 113, 0.12);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 34px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 7px;
+      user-select: none;
+    }
+    .qty-input {
+      width: 52px !important;
+      height: 32px;
+      padding: 2px 4px !important;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .del-btn {
+      width: 28px;
+      height: 32px;
+      padding: 0;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+    }
+
+    /* Order summary */
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .order-row.done {
+      border-color: rgba(46, 204, 113, 0.5);
+      background: rgba(46, 204, 113, 0.08);
+    }
+    .order-row.done .order-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .order-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+    .order-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .order-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .badge-done {
+      color: #9be7c4;
+      border-color: rgba(46, 204, 113, 0.45);
+      background: rgba(46, 204, 113, 0.14);
+    }
+    .btn-status {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 7px;
+      min-width: 58px;
+    }
+    .btn-status-missing {
+      background: rgba(245, 176, 65, 0.14);
+      border-color: rgba(245, 176, 65, 0.5);
+      color: #ffd180;
+    }
+    .btn-status-done {
+      background: rgba(46, 204, 113, 0.22);
+      border-color: rgba(46, 204, 113, 0.65);
+      color: #9be7c4;
+    }
+    .order-empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 12px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .sticky-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(30, 30, 36, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      backdrop-filter: blur(8px);
+      z-index: 50;
+    }
+    .sticky-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: #1b1b22;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print { display: none !important; }
+      .panel { border: 1px solid #ccc; background: #fff; }
+      .order-row { border: 1px solid #ddd; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="no-print">
+      <div>
+        <h1>📦 Quản Lý Kho & Tạo Toa Hàng</h1>
+        <div class="subtitle">Giao diện tối dịu mắt • Lưu tự động trên trình duyệt</div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Kho lưu: <strong id="statTotalItems">0</strong></div>
+        <div class="stat-pill">Đang lấy: <strong id="statSelectedCount">0</strong> món</div>
+        <div class="stat-pill">Tổng SL: <strong id="statTotalQty">0</strong></div>
+      </div>
+    </header>
+
+    <!-- Dán nhanh danh sách cần lấy -->
+    <section class="panel no-print">
+      <div class="panel-title">
+        <span>📋 Dán nhanh danh sách cần lấy</span>
+        <div class="actions-row">
+          <button type="button" class="btn-sm" id="btnPasteClipboard">📋 Dán</button>
+          <button type="button" class="btn-sm btn-primary" id="btnAddFromPaste">➕ Thêm vào toa</button>
+          <button type="button" class="btn-sm btn-danger" id="btnClearPaste">🗑️ Xóa</button>
+        </div>
+      </div>
+      <textarea id="pasteInput" placeholder="Dán danh sách từ Zalo vào đây (mỗi dòng 1 món, ví dụ: Việt tiệp 5 phân 2 hoặc 3 thùng A300 trong)..."></textarea>
+    </section>
+
+    <!-- Lưu thêm vào kho & Thêm hàng thủ công -->
+    <div class="quick-forms no-print">
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-title"><span>➕ Lưu thêm mặt hàng vào kho</span></div>
+        <div class="form-grid">
+          <input type="text" id="newItemName" class="span-2" placeholder="Tên mặt hàng mới..." />
+          <input type="text" id="newItemUnit" value="Thùng" placeholder="Đơn vị" />
+          <input type="number" id="newItemQty" min="0" step="any" placeholder="SL lấy" />
+          <button type="button" class="btn-primary btn-sm" id="btnSaveNewItem">Lưu</button>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-title"><span>✍️ Thêm hàng thủ công vào toa</span></div>
+        <div class="form-grid">
+          <input type="text" id="manualItemName" class="span-2" placeholder="Tên hàng ngoài kho..." />
+          <input type="text" id="manualItemUnit" value="Thùng" placeholder="Đơn vị" />
+          <input type="number" id="manualItemQty" min="1" step="any" value="1" placeholder="SL" />
+          <button type="button" class="btn-success btn-sm" id="btnAddManualItem">Thêm</button>
+        </div>
+        <label class="checkbox-line">
+          <input type="checkbox" id="manualSaveToStock" />
+          Lưu luôn vào kho để dùng lần sau
+        </label>
+      </section>
+    </div>
+
+    <div style="height:10px;"></div>
+
+    <!-- Kho hàng (gọn nhẹ) -->
+    <section class="panel no-print">
+      <div class="panel-title">
+        <span>🗂️ Kho hàng lưu sẵn</span>
+        <div class="actions-row">
+          <button type="button" class="btn-sm" id="btnRestoreDefaults">↺ Khôi phục mặc định</button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Tìm nhanh (gõ không dấu hoặc có dấu)..." />
+        <button type="button" class="btn-sm btn-active" data-filter="all">Tất cả</button>
+        <button type="button" class="btn-sm" data-filter="selected">Đang chọn</button>
+        <button type="button" class="btn-sm" data-filter="custom">Tự thêm</button>
+      </div>
+
+      <div class="inventory-grid" id="inventoryList"></div>
+    </section>
+
+    <!-- Toa hàng -->
+    <section class="panel" id="orderSection">
+      <div class="panel-title">
+        <span>🧾 Toa hàng hiện tại</span>
+        <div class="actions-row no-print">
+          <button type="button" class="btn-sm btn-success" id="btnCopyZalo">📤 Copy gửi Zalo</button>
+          <button type="button" class="btn-sm" id="btnPrint">🖨️ In toa</button>
+          <button type="button" class="btn-sm btn-danger" id="btnClearOrder">🗑️ Xóa tất cả</button>
+        </div>
+      </div>
+      <div class="order-list" id="orderList"></div>
+    </section>
+  </div>
+
+  <!-- Thanh tác vụ cố định -->
+  <div class="sticky-footer no-print">
+    <div class="sticky-inner">
+      <div style="font-size:13px;">
+        Đã chọn: <strong id="footerCount">0</strong> món • Tổng SL: <strong id="footerQty">0</strong>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn-sm" id="btnScrollOrder">Xem toa</button>
+        <button type="button" class="btn-sm btn-success" id="btnFooterCopy">Copy gửi Zalo</button>
+        <button type="button" class="btn-sm btn-danger" id="btnFooterClear">Xóa tất cả</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_ITEM_NAMES = [
+      "Việt tiệp 5 phân",
+      "Việt tiếp 6 phân",
+      "Việt tiệp 4 phân",
+      "Việt tiệp 5 phân bấm",
+      "Việt tiệp 5 phân chống cắt",
+      "Việt tiệp 6 phân bấm",
+      "Việt tiệp 6 phân chống cắt",
+      "Vợt tiệp 6 phân đen",
+      "Chìa muỗng",
+      "Gh bọc 5m",
+      "Gh bọc 7m",
+      "Gh bọc 10m",
+      "Gh trong 5m",
+      "Gh trong 7m",
+      "Gh trong 10m",
+      "St trong 5m",
+      "St trong 7m",
+      "St trong 10",
+      "St bọc 5m",
+      "St bọc 7m",
+      "St bọc 10m",
+      "St 5m",
+      "St 7m",
+      "St 10m",
+      "Tq 5m",
+      "Tq 7m",
+      "Tq 10m",
+      "Vm 30",
+      "Vm 22",
+      "Vm 8-24",
+      "Vm 8-32",
+      "Khóa wuynshine 6 phân",
+      "Khóa wuynshine 6 phân chống cắt",
+      "Đá mài xanh 1T",
+      "Đá mài xanh 1T2",
+      "Đá mài đỏ 1T",
+      "Đá mài đỏ 1T2",
+      "Chìa muỗng",
+      "Rv lớn",
+      "Rv nhỏ",
+      "P66 lớn",
+      "P66 trung",
+      "P66 nhỏ",
+      "P66 tuýp",
+      "Hd 1T",
+      "Hd 1t2",
+      "M 1T",
+      "Cá 1T",
+      "Cá 1T2",
+      "Cá 3T5",
+      "Tiger 1T",
+      "Tiger 1T2",
+      "Tiger 3T5",
+      "Cắt 1T mỏng HD",
+      "Dù 1f3",
+      "Dù 1f6",
+      "Dù 1f9",
+      "Dù 2f5",
+      "Titi bond",
+      "Đá cắt TL 1T",
+      "VM 13",
+      "Vm 12",
+      "Dán đá vàng",
+      "Dán đá trắng",
+      "Dán đá đen",
+      "A300 trong",
+      "A300 sữa",
+      "A300 xám",
+      "A300 đen",
+      "A500 trong",
+      "A500 xám",
+      "A500 xám đậm.",
+      "A500 sữa",
+      "A500 đen",
+      "A100 sữa",
+      "Ke tái sử dụng",
+      "Đai 1L",
+      "Đai 2L",
+      "Đai 1L5",
+      "Ke 1L",
+      "Ke 1L5",
+      "Ke 2L",
+      "Tua vít trong 6x100 (1T)",
+      "Tua vít trong 6x150(1T5)",
+      "Tua vít trong 6g200(2T)",
+      "Đá cắt 1T xanh",
+      "Đá cắt 1T2 xanh",
+      "Đá mài 1T đỏ",
+      "Lục giác 2L",
+      "Lục giác 2L5",
+      "Lục giác 3L",
+      "Lục giác 4L",
+      "Lục giác 5L",
+      "Lục giác 6L",
+      "Lục giác 7L",
+      "Lực giác 8L",
+      "Lục giác 9L",
+      "Lục giác 10L",
+      "Kéo 3m",
+      "Vm 17",
+      "Thủy 3T",
+      "Thùy 4T",
+      "Thủy 5T",
+      "Thủy 6T",
+      "Thủy 7T",
+      "Thủy 8T",
+      "Thủy 9T",
+      "Thuỳ 1M",
+      "Súng điện lớn",
+      "Súng điện nhỏ",
+      "Sumo lớn",
+      "Sumo nhỏ",
+      "Lưỡi dao st mới",
+      "Lưỡi dao st cũ",
+      "Thái Sơn 5F",
+      "Thái Sơn 6F",
+      "River rẻ",
+      "River tốt ( đắt )",
+      "Kìm Hàn st",
+      "Hàn nhiệt nhỏ",
+      "Hàn nhiệt lớn",
+      'Cọ thanh bình nâu 1"',
+      'Cọ Tb nâu 2"',
+      'Cọ Tb nâu 1"5',
+      'Cọ Tb nâu 2"5',
+      'Cọ Tb nâu 3"',
+      'Cọ Tb nâu 4"',
+      'Cọ gỗ Tb 1"',
+      'Cọ gỗ Tb 1"5',
+      'Cọ gỗ Tb 2"',
+      'Cọ gỗ Tb 2"5',
+      'Cọ gỗ Tb 3"',
+      'Cọ gỗ Tb 4"',
+      "GH 1T",
+      "GH 1T2",
+      "P66 15kg",
+      "CD x2000 1T",
+      "CDx2000 1T5",
+      "CDx2000 2T",
+      "CDx2000 5 phân",
+      "CD ĐỎ 5 phân",
+      "CD Đỏ 1T",
+      "TL 5m",
+      "TL 7m",
+      "TL 10m",
+      "Corola 1T",
+      "Corola 1T",
+      "Corola 3T5",
+      "Đá cắt ST 1T",
+      "Đá cát sT 1T2",
+      "Kìm đai",
+      "NX Gh 40",
+      "Nx Gh 60",
+      "Nx Gh 80",
+      "Nx Gh 100",
+      "Nx Gh 120",
+      "Nx St 40",
+      "Nx St 60",
+      "Nx st 80",
+      "Nx st 100",
+      "Kéo cắt tôn thẳng",
+      "Tẩy sơn",
+      "Cắt ống Gh",
+      "Bút lông xanh lớn",
+      "Bút lông xanh kim",
+      "Bút xóa",
+      "Đục dẹp 14",
+      "Đục nhọn 14",
+      "Đục dẹp 17",
+      "Đục nhọn 17",
+      "Nhọn6 kingstone",
+      "Điện 6 k vỉ",
+      "Điện 7 k vỉ",
+      "Điện 8 k vỉ",
+      "Điện 6 kingstone",
+      "Điện 8 kingstone",
+      "Cắt 8 kingstone",
+      "Cắt gỗ GH 1T8"
+    ];
+
+    const KEYS = {
+      items: "qlk_items_v2",
+      order: "qlk_order_v2",
+      manual: "qlk_manual_v2",
+      paste: "qlk_paste_v2",
+      done: "qlk_done_v2"
+    };
+
+    function makeDefaultItems() {
+      const seen = new Set();
+      const out = [];
+      DEFAULT_ITEM_NAMES.forEach((raw, idx) => {
+        const name = raw.trim().replace(/\s+/g, " ");
+        const norm = normalize(name);
+        if (!name || seen.has(norm)) return;
+        seen.add(norm);
+        out.push({
+          id: "def_" + (idx + 1),
+          name,
+          unit: "Thùng",
+          custom: false
+        });
+      });
+      return out;
+    }
+
+    function normalize(str) {
+      return (str || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    let items = loadJSON(KEYS.items, null);
+    if (!Array.isArray(items) || items.length === 0) {
+      items = makeDefaultItems();
+    }
+    let orderMap = loadJSON(KEYS.order, {});
+    let manualItems = loadJSON(KEYS.manual, []);
+    let doneMap = loadJSON(KEYS.done, {});
+    let currentFilter = "all";
+
+    const elInventory = document.getElementById("inventoryList");
+    const elOrder = document.getElementById("orderList");
+    const elSearch = document.getElementById("searchInput");
+    const elPaste = document.getElementById("pasteInput");
+    elPaste.value = localStorage.getItem(KEYS.paste) || "";
+
+    function saveAll() {
+      localStorage.setItem(KEYS.items, JSON.stringify(items));
+      localStorage.setItem(KEYS.order, JSON.stringify(orderMap));
+      localStorage.setItem(KEYS.manual, JSON.stringify(manualItems));
+      localStorage.setItem(KEYS.done, JSON.stringify(doneMap));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function fmtQty(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num) || num <= 0) return 0;
+      return Math.round(num * 1000) / 1000;
+    }
+
+    function setItemQty(id, val) {
+      const q = fmtQty(val);
+      if (q <= 0) {
+        delete orderMap[id];
+        delete doneMap[id];
+      } else {
+        orderMap[id] = q;
+      }
+      saveAll();
+      renderInventory();
+      renderOrder();
+    }
+
+    function deleteStockItem(id) {
+      const found = items.find(i => i.id === id);
+      if (!found) return;
+      if (!confirm(`Xóa mặt hàng "${found.name}" khỏi kho lưu sẵn?`)) return;
+      items = items.filter(i => i.id !== id);
+      delete orderMap[id];
+      saveAll();
+      renderInventory();
+      renderOrder();
+      showToast(`Đã xóa "${found.name}"`);
+    }
+
+    function renderInventory() {
+      const q = normalize(elSearch.value);
+      const filtered = items.filter(it => {
+        if (currentFilter === "selected" && !(orderMap[it.id] > 0)) return false;
+        if (currentFilter === "custom" && !it.custom) return false;
+        if (q && !normalize(it.name).includes(q)) return false;
+        return true;
+      });
+
+      elInventory.innerHTML = "";
+      if (filtered.length === 0) {
+        elInventory.innerHTML = `<div class="order-empty" style="grid-column:1/-1;">Không tìm thấy mặt hàng phù hợp.</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach(it => {
+        const qty = orderMap[it.id] || 0;
+        const row = document.createElement("div");
+        row.className = "item-row" + (qty > 0 ? " selected" : "");
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "item-name";
+        nameEl.textContent = it.name;
+        nameEl.title = it.name;
+
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        meta.innerHTML = `<span class="badge">${escapeHtml(it.unit || "Thùng")}</span>` +
+          (it.custom ? `<span class="badge badge-custom">Tự thêm</span>` : "");
+
+        info.appendChild(nameEl);
+        info.appendChild(meta);
+
+        const ctrls = document.createElement("div");
+        ctrls.className = "qty-controls";
+
+        const btnMinus = document.createElement("button");
+        btnMinus.type = "button";
+        btnMinus.className = "qty-btn";
+        btnMinus.textContent = "−";
+        btnMinus.onclick = () => setItemQty(it.id, (orderMap[it.id] || 0) - 1);
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.step = "any";
+        input.className = "qty-input";
+        input.value = qty > 0 ? qty : "";
+        input.placeholder = "0";
+        input.onchange = () => setItemQty(it.id, input.value);
+
+        const btnPlus = document.createElement("button");
+        btnPlus.type = "button";
+        btnPlus.className = "qty-btn btn-primary";
+        btnPlus.textContent = "+";
+        btnPlus.onclick = () => setItemQty(it.id, (orderMap[it.id] || 0) + 1);
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "del-btn btn-danger";
+        btnDel.title = "Xóa khỏi kho lưu sẵn";
+        btnDel.textContent = "🗑";
+        btnDel.onclick = () => deleteStockItem(it.id);
+
+        ctrls.appendChild(btnMinus);
+        ctrls.appendChild(input);
+        ctrls.appendChild(btnPlus);
+        ctrls.appendChild(btnDel);
+
+        row.appendChild(info);
+        row.appendChild(ctrls);
+        frag.appendChild(row);
+      });
+      elInventory.appendChild(frag);
+    }
+
+    function getOrderEntries() {
+      const entries = [];
+      items.forEach(it => {
+        const q = orderMap[it.id] || 0;
+        if (q > 0) {
+          entries.push({
+            type: "stock",
+            id: it.id,
+            name: it.name,
+            unit: it.unit || "Thùng",
+            qty: q
+          });
+        }
+      });
+      manualItems.forEach((m, idx) => {
+        if (m.qty > 0) {
+          entries.push({
+            type: "manual",
+            idx,
+            id: m.id,
+            name: m.name,
+            unit: m.unit || "Thùng",
+            qty: m.qty
+          });
+        }
+      });
+      return entries;
+    }
+
+    function setManualQty(idx, val) {
+      const m = manualItems[idx];
+      if (!m) return;
+      const q = fmtQty(val);
+      if (q <= 0) {
+        delete doneMap[m.id];
+        manualItems.splice(idx, 1);
+      } else {
+        m.qty = q;
+      }
+      saveAll();
+      renderInventory();
+      renderOrder();
+    }
+
+    function toggleDone(id, checked) {
+      if (checked) {
+        doneMap[id] = true;
+      } else {
+        delete doneMap[id];
+      }
+      saveAll();
+      renderOrder();
+    }
+
+    function renderOrder() {
+      const entries = getOrderEntries();
+      const totalQty = fmtQty(entries.reduce((s, e) => s + Number(e.qty || 0), 0));
+
+      document.getElementById("statTotalItems").textContent = items.length;
+      document.getElementById("statSelectedCount").textContent = entries.length;
+      document.getElementById("statTotalQty").textContent = totalQty;
+      document.getElementById("footerCount").textContent = entries.length;
+      document.getElementById("footerQty").textContent = totalQty;
+
+      elOrder.innerHTML = "";
+      if (entries.length === 0) {
+        elOrder.innerHTML = `<div class="order-empty">Chưa có mặt hàng nào trong toa.</div>`;
+        return;
+      }
+
+      entries.forEach((e, i) => {
+        const isDone = !!doneMap[e.id];
+        const row = document.createElement("div");
+        row.className = "order-row" + (isDone ? " done" : "");
+
+        const left = document.createElement("div");
+        left.className = "order-left";
+
+        const btnStatus = document.createElement("button");
+        btnStatus.type = "button";
+        btnStatus.className = "btn-status no-print " + (isDone ? "btn-status-done" : "btn-status-missing");
+        btnStatus.textContent = isDone ? "✓ Đủ" : "Thiếu";
+        btnStatus.title = "Bấm để chuyển đổi Đủ / Thiếu";
+        btnStatus.onclick = () => toggleDone(e.id, !isDone);
+
+        const label = document.createElement("div");
+        label.className = "order-name";
+        label.innerHTML = `<strong>${i + 1}.</strong> ${escapeHtml(e.name)} ` +
+          (e.type === "manual" ? `<span class="badge badge-manual">Thủ công</span> ` : "") +
+          (isDone ? `<span class="badge badge-done">Đủ</span>` : "");
+
+        left.appendChild(btnStatus);
+        left.appendChild(label);
+
+        const right = document.createElement("div");
+        right.className = "order-right no-print";
+
+        const btnMinus = document.createElement("button");
+        btnMinus.type = "button";
+        btnMinus.className = "qty-btn";
+        btnMinus.textContent = "−";
+        btnMinus.onclick = () => {
+          if (e.type === "stock") {
+            setItemQty(e.id, e.qty - 1);
+          } else {
+            setManualQty(e.idx, e.qty - 1);
+          }
+        };
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.step = "any";
+        input.className = "qty-input";
+        input.value = e.qty;
+        input.onchange = () => {
+          if (e.type === "stock") {
+            setItemQty(e.id, input.value);
+          } else {
+            setManualQty(e.idx, input.value);
+          }
+        };
+
+        const btnPlus = document.createElement("button");
+        btnPlus.type = "button";
+        btnPlus.className = "qty-btn btn-primary";
+        btnPlus.textContent = "+";
+        btnPlus.onclick = () => {
+          if (e.type === "stock") {
+            setItemQty(e.id, e.qty + 1);
+          } else {
+            setManualQty(e.idx, e.qty + 1);
+          }
+        };
+
+        const unitSpan = document.createElement("span");
+        unitSpan.style.fontSize = "12px";
+        unitSpan.style.color = "var(--muted)";
+        unitSpan.textContent = e.unit;
+
+        const btnRm = document.createElement("button");
+        btnRm.type = "button";
+        btnRm.className = "del-btn btn-danger";
+        btnRm.title = "Bỏ khỏi toa";
+        btnRm.textContent = "×";
+        btnRm.onclick = () => {
+          delete doneMap[e.id];
+          if (e.type === "stock") {
+            delete orderMap[e.id];
+          } else {
+            manualItems.splice(e.idx, 1);
+          }
+          saveAll();
+          renderInventory();
+          renderOrder();
+        };
+
+        right.appendChild(btnMinus);
+        right.appendChild(input);
+        right.appendChild(btnPlus);
+        right.appendChild(unitSpan);
+        right.appendChild(btnRm);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        elOrder.appendChild(row);
+      });
+    }
+
+    function escapeHtml(s) {
+      return (s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function buildZaloText() {
+      const entries = getOrderEntries();
+      if (entries.length === 0) return "";
+      const lines = ["TOA HÀNG:"];
+      entries.forEach((e, i) => {
+        const status = doneMap[e.id] ? " [Đủ]" : " [Thiếu]";
+        lines.push(`${i + 1}. ${e.name} - ${e.qty} ${e.unit}${status}`);
+      });
+      const totalQty = fmtQty(entries.reduce((s, e) => s + Number(e.qty || 0), 0));
+      lines.push(`Tổng cộng: ${entries.length} món (${totalQty} ${entries.every(x => x.unit === "Thùng") ? "Thùng" : "đơn vị"})`);
+      return lines.join("\n");
+    }
+
+    function copyZalo() {
+      const text = buildZaloText();
+      if (!text) {
+        showToast("Toa đang trống!");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Đã copy toa gửi Zalo!")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Đã copy toa gửi Zalo!");
+    }
+
+    function clearOrder() {
+      const entries = getOrderEntries();
+      if (entries.length === 0) return;
+      if (!confirm("Xóa toàn bộ mặt hàng đang có trong toa?")) return;
+      orderMap = {};
+      manualItems = [];
+      doneMap = {};
+      saveAll();
+      renderInventory();
+      renderOrder();
+      showToast("Đã xóa tất cả toa hàng");
+    }
+
+    function parsePasteLine(line) {
+      let s = line.trim().replace(/^[-*•\d.)\]]+\s*/, "").trim();
+      if (!s) return null;
+
+      let qty = 1;
+      let name = s;
+
+      // Pattern: "3 thùng A300 trong" or "2 A300 trong"
+      let m = s.match(/^(\d+(?:[.,]\d+)?)\s*(?:thùng|thung|cái|cai|hộp|hop|cuộn|cuon|bộ|bo|kg)?\s+(.+)$/i);
+      if (m) {
+        qty = parseFloat(m[1].replace(",", "."));
+        name = m[2].trim();
+      } else {
+        // Pattern: "Việt tiệp 5 phân 2" or "A300 trong - 3 thùng"
+        m = s.match(/^(.+?)\s*[-:xX]?\s*(\d+(?:[.,]\d+)?)\s*(?:thùng|thung|cái|cai|hộp|hop|cuộn|cuon|bộ|bo|kg)?$/i);
+        if (m && m[1].trim().length >= 2) {
+          const candidateQty = parseFloat(m[2].replace(",", "."));
+          if (candidateQty > 0 && candidateQty <= 9999) {
+            name = m[1].trim();
+            qty = candidateQty;
+          }
+        }
+      }
+      return { name, qty: fmtQty(qty) || 1 };
+    }
+
+    // Events
+    elSearch.addEventListener("input", renderInventory);
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("btn-active"));
+        btn.classList.add("btn-active");
+        currentFilter = btn.dataset.filter;
+        renderInventory();
+      });
+    });
+
+    elPaste.addEventListener("input", () => {
+      localStorage.setItem(KEYS.paste, elPaste.value);
+    });
+
+    document.getElementById("btnPasteClipboard").addEventListener("click", async () => {
+      try {
+        const txt = await navigator.clipboard.readText();
+        elPaste.value = txt;
+        localStorage.setItem(KEYS.paste, txt);
+        showToast("Đã dán từ clipboard");
+      } catch {
+        elPaste.focus();
+        showToast("Nhấn giữ ô nhập rồi chọn Dán");
+      }
+    });
+
+    document.getElementById("btnClearPaste").addEventListener("click", () => {
+      elPaste.value = "";
+      localStorage.removeItem(KEYS.paste);
+      showToast("Đã xóa ô dán");
+    });
+
+    document.getElementById("btnAddFromPaste").addEventListener("click", () => {
+      const lines = elPaste.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        showToast("Chưa có nội dung để thêm");
+        return;
+      }
+      let added = 0;
+      lines.forEach(line => {
+        const parsed = parsePasteLine(line);
+        if (!parsed) return;
+        const pNorm = normalize(parsed.name);
+        const match = items.find(it => normalize(it.name) === pNorm) ||
+                      items.find(it => normalize(it.name).includes(pNorm) || pNorm.includes(normalize(it.name)));
+        if (match) {
+          orderMap[match.id] = fmtQty((orderMap[match.id] || 0) + parsed.qty);
+        } else {
+          manualItems.push({
+            id: "man_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: parsed.name,
+            unit: "Thùng",
+            qty: parsed.qty
+          });
+        }
+        added++;
+      });
+      saveAll();
+      renderInventory();
+      renderOrder();
+      showToast(`Đã thêm ${added} dòng vào toa`);
+    });
+
+    document.getElementById("btnSaveNewItem").addEventListener("click", () => {
+      const name = document.getElementById("newItemName").value.trim();
+      const unit = document.getElementById("newItemUnit").value.trim() || "Thùng";
+      const qty = fmtQty(document.getElementById("newItemQty").value);
+      if (!name) {
+        showToast("Vui lòng nhập tên mặt hàng");
+        return;
+      }
+      const newItem = {
+        id: "cust_" + Date.now(),
+        name,
+        unit,
+        custom: true
+      };
+      items.unshift(newItem);
+      if (qty > 0) orderMap[newItem.id] = qty;
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemQty").value = "";
+      saveAll();
+      renderInventory();
+      renderOrder();
+      showToast(`Đã lưu "${name}" vào kho`);
+    });
+
+    document.getElementById("btnAddManualItem").addEventListener("click", () => {
+      const name = document.getElementById("manualItemName").value.trim();
+      const unit = document.getElementById("manualItemUnit").value.trim() || "Thùng";
+      const qty = fmtQty(document.getElementById("manualItemQty").value) || 1;
+      const saveToStock = document.getElementById("manualSaveToStock").checked;
+      if (!name) {
+        showToast("Vui lòng nhập tên hàng thủ công");
+        return;
+      }
+      if (saveToStock) {
+        const newItem = {
+          id: "cust_" + Date.now(),
+          name,
+          unit,
+          custom: true
+        };
+        items.unshift(newItem);
+        orderMap[newItem.id] = qty;
+      } else {
+        manualItems.push({
+          id: "man_" + Date.now(),
+          name,
+          unit,
+          qty
+        });
+      }
+      document.getElementById("manualItemName").value = "";
+      document.getElementById("manualItemQty").value = "1";
+      saveAll();
+      renderInventory();
+      renderOrder();
+      showToast(`Đã thêm "${name}" vào toa`);
+    });
+
+    document.getElementById("btnRestoreDefaults").addEventListener("click", () => {
+      if (!confirm("Khôi phục lại toàn bộ danh sách mặt hàng mặc định? (Các món tự thêm vẫn được giữ lại)")) return;
+      const defaults = makeDefaultItems();
+      const existingNorms = new Set(items.map(i => normalize(i.name)));
+      let restored = 0;
+      defaults.forEach(d => {
+        if (!existingNorms.has(normalize(d.name))) {
+          items.push(d);
+          restored++;
+        }
+      });
+      saveAll();
+      renderInventory();
+      renderOrder();
+      showToast(restored > 0 ? `Đã khôi phục ${restored} món mặc định` : "Danh sách mặc định đã đầy đủ");
+    });
+
+    document.getElementById("btnCopyZalo").addEventListener("click", copyZalo);
+    document.getElementById("btnFooterCopy").addEventListener("click", copyZalo);
+    document.getElementById("btnClearOrder").addEventListener("click", clearOrder);
+    document.getElementById("btnFooterClear").addEventListener("click", clearOrder);
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnScrollOrder").addEventListener("click", () => {
+      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
+    });
+
+    renderInventory();
+    renderOrder();
+  </script>
+</body>
+</html>
